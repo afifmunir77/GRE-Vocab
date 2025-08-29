@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GRE Vocab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #212529; /* Dark background */
+            --primary-color: #A32924; /* Lycaons red */
+            --secondary-color: #F8F9FA; /* Off-white text */
+            --card-bg-color: #2c3135; /* Slightly lighter dark for cards */
+            --search-bg-color: #3e444b;
+            --search-text-color: #F8F9FA;
+            --button-hover-color: #b83430;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--secondary-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #searchInput {
+            padding: 10px;
+            border: 1px solid var(--search-bg-color);
+            border-radius: 8px;
+            background-color: var(--search-bg-color);
+            color: var(--search-text-color);
+            width: 100%;
+            max-width: 400px;
+            font-size: 1em;
+        }
+
+        #searchInput::placeholder {
+            color: #b0b0b0;
+        }
+
+        #searchButton {
+            padding: 10px 20px;
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+        }
+
+        #searchButton:hover {
+            background-color: var(--button-hover-color);
+        }
+
+        .vocab-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding-top: 20px;
+        }
+
+        .vocab-card {
+            background-color: var(--card-bg-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .vocab-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .word {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .meaning {
+            font-size: 1em;
+            font-weight: 400;
+        }
+
+        /* --- Mobile Optimization --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .search-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            #searchInput, #searchButton {
+                width: 100%;
+            }
+
+            .vocab-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>GRE Vocab</h1>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search for a word...">
+            <button id="searchButton">Search</button>
+        </div>
+    </header>
+
+    <main class="vocab-container" id="vocabContainer">
+        </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const vocabData = [
+                { "word": "ABATE", "meaning": "TO DECREASE; REDUCE" },
+                { "word": "ABDICATE", "meaning": "TO GIVE UP A POSITION, RIGHT, OR POWER" },
+                { "word": "ABERRANT", "meaning": "DEVIATING FROM WHAT IS NORMAL" },
+                { "word": "ABEYANCE", "meaning": "TEMPORARY SUPPRESSION OR SUSPENSION" },
+                { "word": "ABJECT", "meaning": "MISERABLE; PITIFUL" },
+                { "word": "ABJURE", "meaning": "TO REJECT; ABANDON FORMALLY" },
+                { "word": "ABSCISSION", "meaning": "N. THE ACT OF CUTTING; THE NATURAL SEPARATION OF A LEAF OR OTHER PART OF A PLANT, V. TO CUT OFF OR AWAY (ABSCISE)" },
+                { "word": "ABSCOND", "meaning": "TO DEPART SECRETLY" },
+                { "word": "ABSTEMIOUS", "meaning": "MODERATE IN APPETITE" },
+                { "word": "ABSTINENCE", "meaning": "THE GIVING UP OF CERTAIN PLEASURES" },
+                { "word": "ABYSMAL", "meaning": "VERY BAD" },
+                { "word": "ACCRETION", "meaning": "GROWTH IN SIZE OR INCREASE IN AMOUNT" },
+                { "word": "ACCRUE", "meaning": "TO ACCUMULATE; GROW BY ADDITIONS" },
+                { "word": "ADAMANT", "meaning": "UNGOMPROMISING UNYIELDING" },
+                { "word": "ADJUNCT", "meaning": "SOMETHING ADDED, OR JOINED" },
+                { "word": "ADMONISH", "meaning": "TO CAUTION OR REPRIMAND" },
+                { "word": "ADULTERATE", "meaning": "TO CORRUPT OR MAKE IMPURE" },
+                { "word": "AESTHETIC", "meaning": "ADJ. RELATING TO BEAUTY OR ART, N. A CONCEPTION OF WHAT IS ARTISTICALLY BEAUTIFUL" },
+                { "word": "AFFECTED", "meaning": "PRETENTIOUS, PHONY" },
+                { "word": "AFFINITY", "meaning": "FONDNESS; LIKING; SIMILARITY" },
+                { "word": "AGGRANDIZE", "meaning": "TO MAKE LARGER OR GREATER" },
+                { "word": "AGGREGATE", "meaning": "ADJ. AMOUNTING TO A WHOLE; TOTAL, V. TO COLLECT INTO A MASS, N. COLLECTIVE MASS OR SUM" },
+                { "word": "ALACRITY", "meaning": "CHEERFUL WILLINGNESS; EAGERNESS; SPEED" },
+                { "word": "ALCHEMY", "meaning": "MEDIEVAL CHEMICAL PHILOSOPHY BASED ON CHANGING METAL INTO GOLD; A SEEMINGLY MAGICAL POWER OR PROCESS OF TRANSMUTATION" },
+                { "word": "ALLAY", "meaning": "TO LESSEN; EASE; SOOTHE" },
+                { "word": "ALLEVIATE", "meaning": "TO RELIEVE; IMPROVE PARTIALLY" },
+                { "word": "ALLOY", "meaning": "A COMBINATION; A MIXTURE OF TWO OR MORE METALS" },
+                { "word": "ALLURE", "meaning": "THE POWER TO ENTICE BY CHARM" },
+                { "word": "AMALGAMATE", "meaning": "TO COMBINE INTO A UNIFIED WHOLE" },
+                { "word": "AMBIGUOUS", "meaning": "UNCLEAR OR DOUBTFUL IN MEANING" },
+                { "word": "AMBIVALENCE", "meaning": "THE STATE OF HAVING CONFLICTING EMOTIONAL ATTITUDES" },
+                { "word": "AMBROSIA", "meaning": "SOMETHING DELICIOUS; THE FOOD OF THE GODS" },
+                { "word": "AMELIORATE", "meaning": "TO IMPROVE" },
+                { "word": "AMENABLE", "meaning": "AGREEABLE; COOPERATIVE; SUITED" },
+                { "word": "AMENITY", "meaning": "SOMETHING THAT INCREASES COMFORT" },
+                { "word": "AMULET", "meaning": "ORNAMENT WORN AS A CHARM AGAINST EVIL SPIRITS" },
+                { "word": "ANACHRONISM", "meaning": "SOMETHING OUT OF THE PROPER TIME" },
+                { "word": "ANALGESIC", "meaning": "MEDICATION THAT REDUCES OR ELIMINATES PAIN" },
+                { "word": "ANALOGOUS", "meaning": "ADJ. COMPARABLE, N. A SIMILARITY IN SOME WAYS BETWEEN THINGS THAT ARE OTHERWISE DISSIMILAR (ANALOGY)" },
+                { "word": "ANARCHY", "meaning": "N. ABSENCE OF GOVERNMENT: STATE OF DISORDER, ADJ. LACKING ORDER OR CONTROL (ANARCHIC)" },
+                { "word": "ANODYNE", "meaning": "N. SOMETHING THAT CALMS OR SOOTHES PAIN, ADJ. RELAXING" },
+                { "word": "ANOMALOUS", "meaning": "IRREGULAR; DEVIATING FROM THE NORM" },
+                { "word": "ANTECEDENT", "meaning": "SOMETHING THAT COMES BEFORE" },
+                { "word": "ANTEDILUVIAN", "meaning": "PREHISTORIC" },
+                { "word": "ANTIPATHY", "meaning": "DISLIKE; HOSTILITY" },
+                { "word": "APATHY", "meaning": "INDIFFERENCE" },
+                { "word": "APEX", "meaning": "THE HIGHEST POINT" },
+                { "word": "APOGEE", "meaning": "THE POINT IN AN ORBIT MOST DISTANT FROM THE BODY BEING ORBITED; THE HIGHEST POINT" },
+                { "word": "APOTHEGM", "meaning": "A TERSE, WITTY SAYING" },
+                { "word": "APPEASE", "meaning": "TO CALM; PACIFY; PLACATE" },
+                { "word": "APPELLATION", "meaning": "NAME" },
+                { "word": "APPOSITE", "meaning": "STRINKINGLY APPROPRIATE AND RELEVANT" },
+                { "word": "APPRISE", "meaning": "TO INFORM" },
+                { "word": "APPROBATION", "meaning": "PRAISE; APPROVAL" },
+                { "word": "APPROPRIATE", "meaning": "ΤΟ ΤΑΚΕ ΡOSSESSION FOR ONE'S OWN USE; CONFISCATE" },
+                { "word": "APROPOS", "meaning": "RELEVANT" },
+                { "word": "ARABESQUE", "meaning": "ORNATE DESIGN FEATURING INTERTWINED CURVES; A BALLET POSITION IN WHICH ONE LEG IS EXTENDED IN BACK WHILE THE OTHER SUPPORTS THE WEIGHT OF THE BODY" },
+                { "word": "ARCHEOLOGY", "meaning": "THE STUDY OF MATERIAL EVIDENCE OF PAST HUMAN LIFE" },
+                { "word": "ARDOR", "meaning": "GREAT EMOTION OR PASSION" },
+                { "word": "ARDUOUS", "meaning": "EXTREMELY DIFFICULT; LABORIOUS" },
+                { "word": "ARGOT", "meaning": "A SPECIALIZED VOCABULARY USED BY A GROUP" },
+                { "word": "ARREST", "meaning": "TO STOP; TO SEIZE" },
+                { "word": "ARTIFACT", "meaning": "ITEM MADE BY HUMAN CRAFT" },
+                { "word": "ARTLESS", "meaning": "GUILELESS; NATURAL" },
+                { "word": "ASCETIC", "meaning": "N. ONE WHO PRACTICES SELF-DENIAL, ADJ. SELF-DENYING" },
+                { "word": "ASPERITY", "meaning": "SEVERITY; HARSHNESS; IRRITABILITY" },
+                { "word": "ASPERSION", "meaning": "SLANDER: FALSE RUMOR" },
+                { "word": "ASSIDUOUS", "meaning": "DILIGENT; HARD-WORKING" },
+                { "word": "ASSUAGE", "meaning": "TO MAKE LESS SEVERE" },
+                { "word": "ASTRINGENT", "meaning": "HARSH; SEVERE" },
+                { "word": "ASYLUM", "meaning": "PLACE OF REFUGE OR SHELTER" },
+                { "word": "ATAVISM", "meaning": "IN BIOLOGY, THE REAPPEARANCE OF A CHARACTERISTIC IN AN ORGANISM AFTER SEVERAL GENERATIONS OF ABSENCE; INDIVIDUAL OR A PART THAT EXHIBITS ATAVISM: RETURN OF A TRAIT AFTER A PERIOD OF ABSENCE" },
+                { "word": "ATTENUATE", "meaning": "TO WEAKEN" },
+                { "word": "AUDACIOUS", "meaning": "BOLD; DARING" },
+                { "word": "AUSTERE", "meaning": "STERN; UNADORNED" },
+                { "word": "AUTONOMOUS", "meaning": "SELF-GOVERNING; INDEPENDENT" },
+                { "word": "AVARICE", "meaning": "GREED" },
+                { "word": "AVER", "meaning": "TO AFFIRM; DECLARE TO BE TRUE" },
+                { "word": "AVOCATION", "meaning": "SECONDARY OCCUPATION" },
+                { "word": "AVUNCULAR", "meaning": "LIKE AN UNCLE, BENEVOLENT AND TOLERANT" },
+                { "word": "AXIOMATIC", "meaning": "TAKEN FOR GRANTED" },
+                { "word": "BACCHANALIAN", "meaning": "PERTAINING TO RIOTOUS OR DRUNKEN FESTIVITY; PERTAINING TO REVELRY" },
+                { "word": "BANAL", "meaning": "COMMONPLACE; TRITE" },
+                { "word": "BANTER", "meaning": "PLAYFUL CONVERSATION" },
+                { "word": "BARD", "meaning": "POET" },
+                { "word": "BAWDY", "meaning": "OBSCENE" },
+                { "word": "BEATIFY", "meaning": "TO SANCTIFY; TO BLESS; TO ASCRIBE A VIRTUE TO" },
+                { "word": "BEDIZEN", "meaning": "TO DRESS IN A VULGAR; SHOWY MANNER" },
+                { "word": "BEHEMOTH", "meaning": "HUGE CREATURE; ANYTHING VERY LARGE AND POWERFUL" },
+                { "word": "BELIE", "meaning": "TO CONTRADICT; MISREPRESENT; GIVE A FALSE IMPRESSION" },
+                { "word": "BENEFICENT", "meaning": "KINDLY; DOING GOOD" },
+                { "word": "BIFURCATE", "meaning": "TO DIVIDE INTO TWO PARTS" },
+                { "word": "BLANDISHMENT", "meaning": "FLATTERY, TO COAX WITH FLATTERY (BLANDISH)" },
+                { "word": "BLASE", "meaning": "BORED BECAUSE OF FREQUENT INDULGENCE; UNCONCERNED" },
+                { "word": "BOLSTER", "meaning": "TO GIVE A BOOST TO; PROP UP; SUPPORT" },
+                { "word": "BOMBASTIC", "meaning": "POMPOUS; USING INFLATED LANGUAGE" },
+                { "word": "BOORISH", "meaning": "RUDE; INSENSITIVE" },
+                { "word": "BOVINE", "meaning": "COWLIKE" },
+                { "word": "BRAZEN", "meaning": "BOLD; SHAMELESS" },
+                { "word": "BROACH", "meaning": "ΤΟ ΜΕΝΤΙON FOR THE FIRST TIME" },
+                { "word": "BUCOLIC", "meaning": "CHARACTERISTIC OF THE COUNTRYSIDE; RUSTIC; PASTORAL" },
+                { "word": "BURGEON", "meaning": "TO FLOURISH" },
+                { "word": "BURNISH", "meaning": "TO POLISH" },
+                { "word": "BUTTRESS", "meaning": "TO REINFORCE; SUPPORT" },
+                { "word": "CACOPHONOUS", "meaning": "UNPLEASANT OR HARSH-SOUNDING" },
+                { "word": "CADGE", "meaning": "TO BEG; SPONGE" },
+                { "word": "CALLOUS", "meaning": "THICK-SKINNED; INSENSITIVE" },
+                { "word": "CALUMNY", "meaning": "FALSE AND MALICIOUS ACCUSATION; SLANDER" },
+                { "word": "CANARD", "meaning": "FALSE, DELIBERATELY MISLEADING STORY" },
+                { "word": "CANON", "meaning": "AN ESTABLISHED PRINCIPLE; A BASIS OR STANDARD FOR JUDGMENT; A GROUP OF LITERARY WORKS" },
+                { "word": "CANT", "meaning": "INSINCERE TALK; LANGUAGE OF A PARTICULAR GROUP" },
+                { "word": "CANTANKEROUS", "meaning": "IRRITABLE; ILL-HUMORED" },
+                { "word": "CAPRICIOUS", "meaning": "ADJ. FICKLE, N. INCLINATION TO CHANGE ONE'S MIND COMPULSIVELY" },
+                { "word": "CAPTIOUS", "meaning": "FAULTFINDING; INTENDED TO ENTRAP, AS IN AN ARGUMENT" },
+                { "word": "CARDINAL", "meaning": "OF FOREMOST IMPORTANCE" },
+                { "word": "CARNAL", "meaning": "OF THE FLESH OR BODY; RELATED TO PHYSICAL APPETITES" },
+                { "word": "CARPING", "meaning": "TO FIND FAULT; COMPLAIN" },
+                { "word": "CARTOGRAPHY", "meaning": "SCIENCE OF MAKING MAPS" },
+                { "word": "CASTE", "meaning": "ANY OF THE HEREDITARY SOCIAL CLASSES OF HINDU SOCIETY; SOCIM STRATIFICATION" },
+                { "word": "CASTIGATION", "meaning": "PUNISHMENT; CHASTISEMENT; CRITICISM" },
+                { "word": "CATACLYSM", "meaning": "A VIOLENT UPHEAVAL THAT CAUSES GREAT DESTRUCTION AND CHANGE" },
+                { "word": "CATALYST", "meaning": "SOMETHING CAUSING CHANGE" },
+                { "word": "CATEGORICAL", "meaning": "ABSOLUTE; WITHOUT EXCEPTION" },
+                { "word": "CAUCUS", "meaning": "SMALLER GROUP WITHIN AN ORGANIZATION" },
+                { "word": "CAUSAL", "meaning": "INVOLVING A CAUSE" },
+                { "word": "CAUSTIC", "meaning": "SARCASTICALLY BITING; BURNING" },
+                { "word": "CELESTIAL", "meaning": "CONCERNING THE SKY OR HEAVENS; SUBLIME" },
+                { "word": "CENTRIFUGAL", "meaning": "MOVING AWAY FROM A CENTER" },
+                { "word": "CENTRIPETAL", "meaning": "MOVING OR DIRECTED TOWARD A CENTER" },
+                { "word": "CHAMPION", "meaning": "TO DEFEND OR SUPPORT" },
+                { "word": "CHASTEN", "meaning": "TO CORRECT BY PUNISHMENT OR REPROOF; TO RESTRAIN OR SUBDUE" },
+                { "word": "CHICANERY", "meaning": "TRICKERY; FRAUD" },
+                { "word": "CHIVALRY", "meaning": "THE QUALITIES IDEALIZED BY KNIGHTHOOD SUCH AS BRAVERY AND GALLANTRY TOWARD WOMEN" },
+                { "word": "CHURLISH", "meaning": "RUDE; BOORISH" },
+                { "word": "CIRCUITOUS", "meaning": "ROUNDABOUT" },
+                { "word": "CLAIRVOYANT", "meaning": "ONE WHO CAN PREDICT THE FUTURE; PSYCHIC" },
+                { "word": "CLAMOR", "meaning": "NOISY OUTCRY" },
+                { "word": "CLIQUE", "meaning": "A SMALL, EXCLUSIVE GROUP" },
+                { "word": "CLOISTER", "meaning": "V. TO CONFINE; SECLUDE, N. MONASTERY OR CONVENT, ADJ. SHUT AWAY FROM THE WORLD (CLOISTERED)" },
+                { "word": "COAGULATE", "meaning": "THICKEN; CONGEAL" },
+                { "word": "COALESCE", "meaning": "TO CAUSE TO BECOME ONE" },
+                { "word": "CODA", "meaning": "CONCLUDING PART OF A LITERARY OR MUSICAL COMPOSITION; SOMETHING THAT SUMMARIZES OR CONCLUDES" },
+                { "word": "CODIFY", "meaning": "SYSTEMATIZE" },
+                { "word": "COGNIZANT", "meaning": "INFORMED; CONSCIOUS; AWARE" },
+                { "word": "COLLAGE", "meaning": "ARTISTIC COMPOSITION OF MATERIALS PASTED OVER A SURFACE; AN ASSEMBLAGE OF DIVERSE ELEMENTS" },
+                { "word": "COMMENSURATE", "meaning": "PROPORTIONAL" },
+                { "word": "COMPENDIUM", "meaning": "BRIEF, COMPREHENSIVE SUMMARY" },
+                { "word": "COMPLACENT", "meaning": "SELF-SATISFIED" },
+                { "word": "COMPLAISANT", "meaning": "OVERLY POLITE; WILLING TO PLEASE; OBLIGING" },
+                { "word": "COMPLEMENT", "meaning": "SOMETHING THAT COMPLETES OR MAKES UP A WHOLE" },
+                { "word": "COMPLIANT", "meaning": "YIELDING" },
+                { "word": "COMPUNCTION", "meaning": "UNEASINESS CAUSED BY GUILT" },
+                { "word": "CONCAVE", "meaning": "CURVING INWARD" },
+                { "word": "CONCILIATORY", "meaning": "OVERCOMING DISTRUST OR HOSTILITY" },
+                { "word": "CONCOCT", "meaning": "INVENT" },
+                { "word": "CONCOMITANT", "meaning": "EXISTING CONCURRENTLY" },
+                { "word": "CONDONE", "meaning": "TO OVERLOOK VOLUTARILY; FORGIVE" },
+                { "word": "CONFOUND", "meaning": "TO BAFFLE; PERPLEX; MIX UP" },
+                { "word": "CONGENIAL", "meaning": "SIMILAR IN TASTES AND HABITS; FRIENDLY; SUITED TO" },
+                { "word": "CONJUGAL", "meaning": "PERTAINING TO MARRIAGE AGREEMENT" },
+                { "word": "CONNOISSEUR", "meaning": "A PERSON POSSESSING EXPERT KNOWLEDGE OR TRAINING; A PERSON OF INFORMED AND DISCRIMINATING TASTE" },
+                { "word": "CONSCRIPT", "meaning": "N. PERSON COMPULSORILY ENROLLED FOR MILITARY SERVICE, V. TO ENROLL A PERSON FOR MILITARY SERVICE" },
+                { "word": "CONSECRATE", "meaning": "TO DECLARE SACRED" },
+                { "word": "CONTEND", "meaning": "V. TO ASSERT, N. AN ASSERTION (CONTENTION)" },
+                { "word": "CONTENTIOUS", "meaning": "QUARRELSOME; CAUSING QUARRELS" },
+                { "word": "CONTIGUOUS", "meaning": "TOUCHING, NEIGHBORING; CONNECTING WITHOUT A BREAK" },
+                { "word": "CONTINENCE", "meaning": "SELF-CONTROL; ABSTENTION FROM SEXUAL ACTIVITY" },
+                { "word": "CONTRITE", "meaning": "VERY SORROWFUL FOR A WRONG" },
+                { "word": "CONTUMACIOUS", "meaning": "DISOBEDIENT; REBELLIOUS" },
+                { "word": "CONUNDRUM", "meaning": "RINDLE/PUZZLE WITH NO SOLUTION" },
+                { "word": "CONVENTION", "meaning": "N. PRACTICE WIDELY OBSERVED IN A-GROUP; CUSTOM; ACCEPTED TECHNIQUE OR DEVICE, ADJ. CUSTOMARY OR COMMONPLACE (CONVENTIONAL)" },
+                { "word": "CONVERGE", "meaning": "TO APPROACH; COME TOGETHER; TEND TO MEET" },
+                { "word": "CONVEX", "meaning": "CURVED OUTWARD" },
+                { "word": "CONVIVIAL", "meaning": "SOCIABLE" },
+                { "word": "CONVOLUTED", "meaning": "TWISTED; COMPLICATED" },
+                { "word": "COPIOUS", "meaning": "ABUNDANT; PLENTIFUL" },
+                { "word": "COQUETTE", "meaning": "WOMAN WHO FLIRTS" },
+                { "word": "CORNUCOPIA", "meaning": "HORN OVERFLOWING WITH FRUIT AND GRAIN; STATE OF ABUNDANCE" },
+                { "word": "COSMOLOGY", "meaning": "STUDY OF THE UNIVERSE AS A TOTALITY; THEORY OF THE ORIGIN AND STRUCTURE OF THE UNIVERSE" },
+                { "word": "COVERT", "meaning": "HIDDEN; SECRET" },
+                { "word": "COVETOUS", "meaning": "DESIRING SOMETHING OWNED BY ANOTHER" },
+                { "word": "COZEN", "meaning": "TO MISLEAD BY TRICK OR FRAUD; DECEIVE" },
+                { "word": "CRAVEN", "meaning": "COWARDLY" },
+                { "word": "CREDENCE", "meaning": "ACCEPTANCE OF SOMETHING AS TRUE" },
+                { "word": "CREDO", "meaning": "STATEMENT OF BELIEF OR PRINCIPLE; CREED" },
+                { "word": "DAUNT", "meaning": "TO DISCOURAGE; INTIMIDATE: DISHEARTEN" },
+                { "word": "DEARTH", "meaning": "SCARCITY" },
+                { "word": "DEBAUCHERY", "meaning": "CORRUPTION" },
+                { "word": "DECORUM", "meaning": "PROPER BEHAVIOR" },
+                { "word": "DEFAME", "meaning": "TO MALIGN; HARM SOMEONE'S REPUTATION" },
+                { "word": "DEFAULT", "meaning": "TO FAIL TO ACT" },
+                { "word": "DEFERENCE", "meaning": "RESPECT; REGARD FOR ANOTHER'S WISH" },
+                { "word": "DEFUNCT", "meaning": "NO LONGER EXISTING" },
+                { "word": "DELINEATE", "meaning": "TO REPRESENT OR DEPICT" },
+                { "word": "DEMOGRAPHIC", "meaning": "RELATED TO POPULATION BALANCE" },
+                { "word": "DEMOTIC", "meaning": "PERTAINING TO PEOPLE" },
+                { "word": "DEMUR", "meaning": "TO EXPRESS DOUBT" },
+                { "word": "DENIGRATE", "meaning": "TO SLUR SOMEONE'S REPUTATION" },
+                { "word": "DENIZEN", "meaning": "AN INHABITANT; A REGULAR VISITOR" },
+                { "word": "DENOUEMENT", "meaning": "OUTCOME; UNRAVELING OF THE PLOT OF A PLAY OR WORK OF LITERATURE" },
+                { "word": "DERIDE", "meaning": "TO MOCK" },
+                { "word": "DERIVATIVE", "meaning": "SOMETHING DERIVED; UNORIGINAL" },
+                { "word": "DESICCATE", "meaning": "TO DRY COMPLETELY" },
+                { "word": "DESUETUDE", "meaning": "STATE OF DISUSE" },
+                { "word": "DESULTORY", "meaning": "RANDOM; DISCONNECTED; RAMBLING" },
+                { "word": "DETERRENT", "meaning": "SOMETHING THAT DISCOURAGES OR HINDERS" },
+                { "word": "DETRACTION", "meaning": "THE ACT OF TAKING AWAY; DEROGATORY COMMENT ON A PERSON'S CHARACTER" },
+                { "word": "DIAPHANOUS", "meaning": "TRANSPARENT; FINE-TEXTURED; INSUBSTANTIAL; VAGUE" },
+                { "word": "DIATRIBE", "meaning": "BITTER VERBAL ATTACK" },
+                { "word": "DICHOTOMY", "meaning": "DIVISION INTO TWO USUALLY CONTRADICTORY PARTS" },
+                { "word": "DIFFIDENCE", "meaning": "SHYNESS; LACK OF CONFIDENCE" },
+                { "word": "DIFFUSE", "meaning": "V. TO SPREAD OUT, ADJ. WORDY; RAMBLING; SPREAD OUT" },
+                { "word": "DIGRESSION", "meaning": "ACT OF STRAYING FROM THE MAIN POINT" },
+                { "word": "DIRGE", "meaning": "FUNERAL HYMN" },
+                { "word": "DISABUSE", "meaning": "TO FREE FROM MISCONCEPTION" },
+                { "word": "DISCERNING", "meaning": "PERCEPTIVE; EXHIBITING KEEN INSIGHT AND GOOD JUDGMENT" },
+                { "word": "DISCOMFIT", "meaning": "TO MAKE UNEASY; DISCONCERT" },
+                { "word": "DISCORDANT", "meaning": "NOT IN TUNE" },
+                { "word": "DISCREDIT", "meaning": "TO DISHONOR; DISGRACE; CAUSE" },
+                { "word": "DISCREPANCY", "meaning": "DIFFERENCE BETWEEN" },
+                { "word": "DISCRETE", "meaning": "CONSTITUTING A SEPARATE THING; DISTINCT" },
+                { "word": "DISCRETION", "meaning": "QUALITY OF SHOWING SELF-RESTRAINT IN SPEECH OR ACTIONS; CIRCUMSPECTION; FREEDOM TO ACT ON ONE'S OWN" },
+                { "word": "DISINGENUOUS", "meaning": "NOT CANDID; CRAFTY" },
+                { "word": "DISINTERESTED", "meaning": "UNPREJUDICED; OBJECTION" },
+                { "word": "DISJOINTED", "meaning": "LACKING ORDER OR COHERENCE; DISLOCATED" },
+                { "word": "DISMISS", "meaning": "PUT AWAY FROM CONSIDERATION; REJECT" },
+                { "word": "DISPARAGE", "meaning": "TO BELITTLE" },
+                { "word": "DISPARATE", "meaning": "DISSIMILAR" },
+                { "word": "DISSEMBLE", "meaning": "TO PRETEND; DISGUISE ONE'S MOTIVES" },
+                { "word": "DISSEMINATE", "meaning": "TO SPREAD; SCATTER; DISPERSE" },
+                { "word": "DISSIDENT", "meaning": "PERSON WHO DISAGREES ABOUT BELIEF, ETC." },
+                { "word": "DISSONANCE", "meaning": "DISCORD; LACK OF HARMONY" },
+                { "word": "DISSOLUTION", "meaning": "DISINTEGRATION; DEBAUCHERY" },
+                { "word": "DISTEND", "meaning": "TO EXPAND; SWELL OUT" },
+                { "word": "DISTILL", "meaning": "EXTRACT THE ESSENTIAL ELEMENTS" },
+                { "word": "DISTRAIT", "meaning": "INATTENTIVE; PREOCCUPIED" },
+                { "word": "DIVERGE", "meaning": "TO VARY; GO IN DIFFERENT DIRECTIONS FROM THE SAME POINT" },
+                { "word": "DIVEST", "meaning": "TO STRIP; DEPRIVE; RID" },
+                { "word": "DIVULGE", "meaning": "ΤΟ ΜΑΚΕ KNOWN SOMETHING THAT IS SECRET" },
+                { "word": "DOCTRINAIRE", "meaning": "RELATING TO A PERSON WHO CANNOT COMPROMISE ABOUT POINTS OF A THEORY OR DOCTRINE; DOGMATIC; UNYIELDING" },
+                { "word": "DOCUMENT", "meaning": "TO PROVIDE WITH WRITTEN EVIDENCE TO SUPPORT" },
+                { "word": "DOGGEREL", "meaning": "POOR VERSE" },
+                { "word": "DOGMATIC", "meaning": "STATING OPINIONS WITHOUT PROOF" },
+                { "word": "DORMANT", "meaning": "INACTIVE" },
+                { "word": "DROSS", "meaning": "WASTE; WORTHLESS MATTER; TRIVIAL MATTER" },
+                { "word": "DUPE", "meaning": "TO DECEIVE; TRICK" },
+                { "word": "EBULLIENT", "meaning": "EXHILARATED, ENTHUSIASTIC" },
+                { "word": "ECLECTIC", "meaning": "SELECTING FROM VARIOUS SOURCES" },
+                { "word": "EFFERVESCENCE", "meaning": "STATE OF HIGH SPIRITS OR LIVELINESS; THE PROCESS OF BUBBLING AS GAS ESCAPES" },
+                { "word": "EFFETE", "meaning": "DEPLETED OF VITALITY; OVERREFINED; DECADENT" },
+                { "word": "EFFICACY", "meaning": "EFFICIENCY; EFFECTIVENESS" },
+                { "word": "EFFRONTERY", "meaning": "SHAMELESS BOLDNESS; PRESUMPTUOUSNESS" },
+                { "word": "EGOISM", "meaning": "THE TENDENCY TO SEE THING IN RELATION TO ONESELF; SELF-CENTERED" },
+                { "word": "EGOTISTICAL", "meaning": "EXCESSIVELY SELF-CENTERED; CONCEITED" },
+                { "word": "ELEGY", "meaning": "POEM OR SONG EXPRESSING LAMENTATION" },
+                { "word": "ELICIT", "meaning": "TO PROVOKE; DRAW OUT" },
+                { "word": "ELIXIR", "meaning": "A SUBSTANCE BELIEVED TO HAVE THE POWER TO CURE ILLS" },
+                { "word": "ELYSIAN", "meaning": "BLISSFUL; DELIGHTFUL" },
+                { "word": "EMACIATED", "meaning": "THIN AND WASTED" },
+                { "word": "EMBELLISH", "meaning": "TO ADORN; DECORATE; ENHANCE; MAKE MORE ATTRACTIVE BY ADDING DETAILS" },
+                { "word": "EMOLLIENT", "meaning": "ADJ. SOOTHING; MOLLIFYING, N. AN AGENT THAT SOOTHES OR MAKES MORE ACCEPTABLE" },
+                { "word": "EMPIRICAL", "meaning": "DERIVED OBSERVATION AND EXPERIMENT" },
+                { "word": "EMULATE", "meaning": "TO IMITATE; COPY" },
+                { "word": "ENCOMIUM", "meaning": "A FORMAL EXPRESSION OF PRAISE" },
+                { "word": "ENDEMIC", "meaning": "INHERENT; BELONGING TO AN AREA" },
+                { "word": "ENERVATE", "meaning": "TO WEAKEN" },
+                { "word": "ENGENDER", "meaning": "TO CAUSE; PRODUCE" },
+                { "word": "ENHANCE", "meaning": "TO INCREASE; IMPROVE" },
+                { "word": "ENTOMOLOGY", "meaning": "THE SCIENTIFIC STUDY OF INSECTS" },
+                { "word": "ENUNCIATE", "meaning": "TO PRONOUNCE CLEARLY" },
+                { "word": "EPHEMERAL", "meaning": "SHORT-LIVED; FLEETING" },
+                { "word": "EPISTEMOLOGY", "meaning": "BRANCH OF PHILOSOPHY THAT EXAMINES THE NATURE OF KNOWLEDGE" },
+                { "word": "EQUABLE", "meaning": "STEADY, UNVARYING, SERENE" },
+                { "word": "EQUANIMITY", "meaning": "COMPOSURE, CALMNESS" },
+                { "word": "EQUIVOCATE", "meaning": "TO INTENTIONALLY USE VAGUE LANGUAGE" },
+                { "word": "ERRANT", "meaning": "MISTAKEN; STRAYING FROM THE PROPER COURSE" },
+                { "word": "ERUDITE", "meaning": "LEARNED; SCHOLARLY" },
+                { "word": "ESOTERIC", "meaning": "HARD TO UNDERSTAND; KNOWN ONLY TO A FEW" },
+                { "word": "ESSAY", "meaning": "TO MAKE AN ATTEMPT; SUBJECT TO A TEST" },
+                { "word": "ESTIMABLE", "meaning": "ADMIRABLE; POSSIBLE TO ESTIMATE" },
+                { "word": "ETHNOCENTRIC", "meaning": "BASED ON THE ATTITUDE THAT ONE'S GROUP IS SUPERIOR" },
+                { "word": "ETIOLOGY", "meaning": "CAUSES OR ORIGINS" },
+                { "word": "ETYMOLOGY", "meaning": "ORIGIN AND HISTORY OF A WORD" },
+                { "word": "EUGENICS", "meaning": "STUDY OF FACTORS THAT INFLUENCE THE HEREDITARY QUALITIES OF THE HUMAN RACE AND WAYS TO IMPROVE THESE QUALITIES" },
+                { "word": "EULOGY", "meaning": "HIGH PRAISE, ESPECIALLY OF A PERSON WHO HAS RECENTLY DIED" },
+                { "word": "EUPHEMISM", "meaning": "USE OF AGREEABLE OR INOFFENSIVE LANGUAGE IN PLACE OF UNPLEASANT OR OFFENSIVE LANGUAGE" },
+                { "word": "EUPHORIA", "meaning": "A FEELING OF EXTREME HAPPINESS" },
+                { "word": "EUTHANASIA", "meaning": "MERCY KILLING" },
+                { "word": "EVINCE", "meaning": "TO SHOW PLAINLY; BE AN INDICATION OF" },
+                { "word": "EVOCATIVE", "meaning": "TENDING TO CALL TO MIND OR PRODUCE A REACTION" },
+                { "word": "EXACERBATE", "meaning": "TO AGGRAVATE; MAKE WORSE" },
+                { "word": "EXACT", "meaning": "V. TO FORCE THE PAYMENT OF; DEMAND AND OBTAIN BY AUTHORITY, ADJ. EXTREMELY DEMANDING (EXACTING)" },
+                { "word": "EXCULPATE", "meaning": "TO CLEAR OF BLAME; VINDICATE" },
+                { "word": "EXECRABLE", "meaning": "DETESTABLE; ABHORRENT" },
+                { "word": "EXHORT", "meaning": "TO URGE BY STRONG APPEALS" },
+                { "word": "EXIGENCY", "meaning": "CRISIS; URGENT REQUIREMENTS" },
+                { "word": "EXISTENTIAL", "meaning": "HAVING TO DO WITH EXISTENCE; BASED ON EXPERIENCE; HAVING TO DO WITH THE PHILOSOPHY OF EXISTENTIALISM" },
+                { "word": "EXORCISE", "meaning": "TO EXPEL EVIL SPIRITS; FREE FROM BAD INFLUENCES" },
+                { "word": "EXPATIATE", "meaning": "TO SPEAK OR WRITE AT LENGTH" },
+                { "word": "EXPATRIATE", "meaning": "TO SEND INTO EXILE" },
+                { "word": "EXPIATE", "meaning": "TO ATONE FOR" },
+                { "word": "EXPLICATE", "meaning": "TO EXPLAIN; INTERPRET; CLARIFY" },
+                { "word": "EXPOSITORY", "meaning": "EXPLANATORY" },
+                { "word": "EXTANT", "meaning": "IN EXISTENCE; NOT LOST" },
+                { "word": "EXTEMPORANEOUS", "meaning": "UNREHEARSED" },
+                { "word": "EXTIRPATE", "meaning": "TO ROOT UP; TO DESTROY" },
+                { "word": "EXTRANEOUS", "meaning": "NOT ESSENTIAL" },
+                { "word": "EXTRAPOLATION", "meaning": "THE ACT OF ESTIMATION BY PROJECTING KNOWN INFORMATION" },
+                { "word": "EXTRINSIC", "meaning": "NOT INHERENT OR ESSENTIAL" },
+                { "word": "FACETIOUS", "meaning": "HUMOROUS" },
+                { "word": "FACILITATE", "meaning": "TO MAKE LESS DIFFICULT" },
+                { "word": "FACTOTUM", "meaning": "A PERSON WHO DOES ALL SORTS OF WORK; A HANDYMAN" },
+                { "word": "FALLACIOUS", "meaning": "BASED ON A FALSE IDEA OR FACT; MISLEADING" },
+                { "word": "FALLOW", "meaning": "PLOWED BUT NOT SOWED; UNCULTIVATED" },
+                { "word": "FATUOUS", "meaning": "FOOLISHLY SELF-SATISFIED" },
+                { "word": "FAUNA", "meaning": "ANIMALS OF A PERIOD OR REGION" },
+                { "word": "FAWNING", "meaning": "SEEKING FAVOR BY FLATTERY" },
+                { "word": "FELICITOUS", "meaning": "SUITABLY EXPRESSED; APPROPRIATE; WELL-CHOSEN" },
+                { "word": "FERAL", "meaning": "EXISTING IN A WILD OR UNTAMED STATE" },
+                { "word": "FERVOR", "meaning": "N. WARMTH AND INTENSITY OF EMOTION, ADJ. FULL OF STRONG EMOTION OR IMPASSIONED (FERVENT)" },
+                { "word": "FETID", "meaning": "HAVING A BAD SMELL" },
+                { "word": "FETTER", "meaning": "V. TO BIND; CONFINE, N. SOMETHING THAT RESTRICTS OR RESTRAINS" },
+                { "word": "FIAT", "meaning": "ARBITRARY ORDER; AUTHORIZATION" },
+                { "word": "FIDELITY", "meaning": "LOYALTY; EXACT CORRESPONDENCE" },
+                { "word": "FILIBUSTER", "meaning": "USE OF OBSTRUCTIVE TACTICS IN A LEGISLATURE TO BLOCK PASSAGE OF A LAW" },
+                { "word": "FINESSE", "meaning": "TO HANDLE WITH A DECEPTIVE OR EVASIVE STRATEGY; TO USE FINESSE, THAT IS REFINEMENT IN PERFORMANCE" },
+                { "word": "FISSURE", "meaning": "CREVICE" },
+                { "word": "FLAG", "meaning": "TO DROOP; GROW WEAK" },
+                { "word": "FLEDGLING", "meaning": "BEGINNER; NOVICE" },
+                { "word": "FLORA", "meaning": "PLANTS OF A REGION OR ERA" },
+                { "word": "FLORID", "meaning": "RUDDY; REDDISH; FLOWERY" },
+                { "word": "FLOURISH", "meaning": "N. AN EMBELLISHMENT OR ORNAMENTATION, V. MEANING TO GROW VIGOROUSLY" },
+                { "word": "FLOUT", "meaning": "TO TREAT SCORNFULLY" },
+                { "word": "FLUX", "meaning": "FLOWING; A CONTINUOUS MOVING" },
+                { "word": "FOMENT", "meaning": "TO INCITE; AROUSE" },
+                { "word": "FORBEARANCE", "meaning": "PATIENCE" },
+                { "word": "FORESTALL", "meaning": "TO PREVENT; DELAY" },
+                { "word": "FORMIDABLE", "meaning": "MENACING; THREATENING" },
+                { "word": "FORSWEAR", "meaning": "RENOUNCE; REPUDIATE" },
+                { "word": "FOUNDER", "meaning": "TO SINK; FAIL; COLLAPSE" },
+                { "word": "FRACAS", "meaning": "A LOUD QUARREL; BRAWL" },
+                { "word": "FRACTIOUS", "meaning": "QUARRELSOME; UNRULY; REBELLIOUS" },
+                { "word": "FRESCO", "meaning": "A PAINTING DONE ON PLASTER" },
+                { "word": "FRIEZE", "meaning": "ORNAMENTAL BAND ON A WALL" },
+                { "word": "FROWARD", "meaning": "STUBBORNLY CONTRARY; OBSTINATELY DISOBEDIENT" },
+                { "word": "FRUGALITY", "meaning": "THRIFT" },
+                { "word": "FULMINATE", "meaning": "TO ATTACK LOUDLY; DENOUNCE" },
+                { "word": "FULSOME", "meaning": "SO EXCESSIVE AS TO BE DISGUSTING" },
+                { "word": "FUSION", "meaning": "UNION; SYNTHESIS" },
+                { "word": "FUTILE", "meaning": "INEFFECTIVE; USELESS; FRUITLESS" },
+                { "word": "GAINSAY", "meaning": "TO DENY; DISPUTE; OPPOSE" },
+                { "word": "GAMBOL", "meaning": "TO FROLIC; LEAP PLAYFULLY" },
+                { "word": "GARRULOUS", "meaning": "VERY TALKATIVE; WORDY" },
+                { "word": "GAUCHE", "meaning": "COARSE AND UNCOUTH; CLUMSY" },
+                { "word": "GENIALITY", "meaning": "CHEERFULNESS; KINDLINESS; SOCIABILITY" },
+                { "word": "GERRYMANDER", "meaning": "TO DIVIDE AN AREA INTO VOTING DISTRICTS IN A WAY THAT FAVORS A POLITICAL PARTY" },
+                { "word": "GLIB", "meaning": "FLUENT IN AN INSINCERE WAY; OFFHAND" },
+                { "word": "GOAD", "meaning": "TO PROD; URGE ON" },
+                { "word": "GOSSAMER", "meaning": "SHEER; LIGHT AND DELICATE, LIKE COBWEBS" },
+                { "word": "GOUGE", "meaning": "TO TEAR OUT; SCOOP OUT; OVERCHARGE" },
+                { "word": "GRANDILOQUENT", "meaning": "POMPOUS; BOMBASTIC" },
+                { "word": "GREGARIOUS", "meaning": "SOCIABLE" },
+                { "word": "GROUSE", "meaning": "TO COMPLAIN" },
+                { "word": "GUILELESS", "meaning": "FREE OF CUNNING OR DECEIT; ARTLESS" },
+                { "word": "GUISE", "meaning": "OUTWARD APPEARANCE; FALSE APPEARANCE; PRETENSE" },
+                { "word": "GULLIBLE", "meaning": "EASILY DECEIVED" },
+                { "word": "GUSTATORY", "meaning": "AFFECTING THE SENSE OF TASTE" },
+                { "word": "HALCYON", "meaning": "CALM AND PEACEFUL; HAPPY; GOLDEN; PROSPEROUS" },
+                { "word": "HALLOWED", "meaning": "HOLY; SACRED" },
+                { "word": "HARANGUE", "meaning": "LONG, POMPOUS SPEECH; TIRADE" },
+                { "word": "HARROWING", "meaning": "EXTREMELY DISTRESSING; TERRIFYING" },
+                { "word": "HERBIVOROUS", "meaning": "RELATING TO A HERBIVORE, AN ANIMAL THAT FEEDS MAINLY ON PLANTS" },
+                { "word": "HERMETIC", "meaning": "TIGHTLY SEALED; MAGICAL" },
+                { "word": "HETERODOX", "meaning": "UNORTHODOX; NOT WIDELY ACCEPTED" },
+                { "word": "HIEROGLYPHICS", "meaning": "A SYSTEM OF WRITING IN WHICH PICTORIAL SYMBOLS REPRESENT MEANING OR SOUNDS; WRITING OR SYMBOLS THAT ARE DIFFICULT TO DECIPHER; THE SYMBOLS USED IN ADVANCED MATHEMATICS" },
+                { "word": "HIRSUTE", "meaning": "COVERED WITH HAIR" },
+                { "word": "HISTRIONIC", "meaning": "RELATING TO EXAGGERATED EMOTIONAL BEHAVIOR CALCULATED FOR EFFECT; THEATRICAL ARTS OR PERFORMANCES" },
+                { "word": "HOMEOSTASIS", "meaning": "AUTOMATIC MAINTENANCE BY AN ORGANISM OF NORMAL TEMPERATURE, CHEMICAL BALANCE, ETC. WITHIN ITSELF" },
+                { "word": "HOMILY", "meaning": "SERMON; TEDIOUS MORALIZING LECTURE; PLATITUDE" },
+                { "word": "HOMOGENEOUS", "meaning": "COMPOSED OF IDENTICAL PARTS; UNIFORM IN COMPOSITION" },
+                { "word": "HYPERBOLE", "meaning": "PURPOSEFUL EXAGGERATION FOR EFFECT" },
+                { "word": "ICONOCLASTIC", "meaning": "ATTACKING CHERISHED TRADITION" },
+                { "word": "IDEOLOGICAL", "meaning": "RELATING TO IDEOLOGY, THE SET OF IDEAS THAT FORM THE BASIS OF A POLITICAL OR ECONOMIC SYSTEM" },
+                { "word": "IDOLATRY", "meaning": "IDOL WORSHIP; BLIND OR EXCESSIVE DEVOTION" },
+                { "word": "IGNEOUS", "meaning": "PRODUCED BY FIRE; VOLCANIC" },
+                { "word": "IMBROGLIO", "meaning": "COMPLICATED SITUATION; AN ENTANGLEMENT" },
+                { "word": "IMMUTABLE", "meaning": "UNCHANGEABLE" },
+                { "word": "IMPASSIVE", "meaning": "SHOWING NO EMOTION" },
+                { "word": "IMPECUNIOUS", "meaning": "POOR; HAVING NO MONEY" },
+                { "word": "IMPEDE", "meaning": "TO HINDER; BLOCK" },
+                { "word": "IMPERMEABLE", "meaning": "IMPOSSIBLE TO PENETRATE" },
+                { "word": "IMPERTURBABLE", "meaning": "NOT EASILY DISTURBED" },
+                { "word": "IMPERVIOUS", "meaning": "IMPOSSIBLE TO PENETRATE; INCAPABLE OF BEING AFFECTED" },
+                { "word": "IMPINGE", "meaning": "TO STRIKE; ENCROACH" },
+                { "word": "IMPLACABLE", "meaning": "INFLEXIBLE; INCAPABLE OF BEING PLEASED" },
+                { "word": "IMPLAUSIBLE", "meaning": "UNLIKELY; UNBELIEVABLE" },
+                { "word": "IMPLICIT", "meaning": "IMPLIED; UNDERSTOOD BUT NOT STATED" },
+                { "word": "IMPLODE", "meaning": "COLLAPSE INWARD VIOLENTLY" },
+                { "word": "IMPRECATION", "meaning": "CURSE" },
+                { "word": "IMPUTE", "meaning": "TO RELATE TO A PARTICULAR CAUSE OR SOURCE; ATTRIBUTE THE FAULT TO; ASSIGN AS A CHARACTERISTIC" },
+            ];
+            
+            const vocabContainer = document.getElementById('vocabContainer');
+            const searchInput = document.getElementById('searchInput');
+            const searchButton = document.getElementById('searchButton');
+
+            // Function to create a single vocabulary card element
+            const createVocabCard = (word, meaning) => {
+                const card = document.createElement('div');
+                card.classList.add('vocab-card');
+                card.innerHTML = `
+                    <div class="word">${word}</div>
+                    <div class="meaning">${meaning}</div>
+                `;
+                return card;
+            };
+
+            // Function to render the vocabulary list
+            const renderVocab = (data) => {
+                vocabContainer.innerHTML = ''; // Clear previous content
+                if (data.length === 0) {
+                    vocabContainer.innerHTML = '<p class="no-results">No words found. Try a different search term.</p>';
+                    return;
+                }
+                data.forEach(item => {
+                    const card = createVocabCard(item.word, item.meaning);
+                    vocabContainer.appendChild(card);
+                });
+            };
+
+            // Function to handle the search logic
+            const handleSearch = () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                const filteredWords = vocabData.filter(item => {
+                    return item.word.toLowerCase().includes(searchTerm) || item.meaning.toLowerCase().includes(searchTerm);
+                });
+                renderVocab(filteredWords);
+            };
+
+            // Attach event listeners
+            searchButton.addEventListener('click', handleSearch);
+            
+            // Allow search on 'Enter' key press in the input field
+            searchInput.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    handleSearch();
+                }
+            });
+
+            // Initial render of all words
+            renderVocab(vocabData);
+        });
+    </script>
+</body>
+</html>
