@@ -102,6 +102,23 @@
             box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
         }
 
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-header .word {
+            margin-bottom: 0;
+        }
+
+        .word-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
         .word {
             font-size: 1.5em;
             font-weight: bold;
@@ -112,6 +129,66 @@
         .meaning {
             font-size: 1em;
             font-weight: 400;
+        }
+
+        .category-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--card-bg-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .category-controls, .category-buttons-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #categoryNameInput {
+            padding: 10px;
+            border: 1px solid var(--search-bg-color);
+            border-radius: 8px;
+            background-color: var(--search-bg-color);
+            color: var(--search-text-color);
+            font-size: 1em;
+            flex-grow: 1;
+        }
+
+        .category-buttons-container button, .category-controls button {
+            padding: 10px 15px;
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+        }
+        .category-buttons-container button:hover, .category-controls button:hover {
+            background-color: var(--button-hover-color);
+        }
+
+        .category-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background-color: var(--search-bg-color);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .delete-category {
+            background: none;
+            border: none;
+            color: var(--secondary-color);
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 0 5px;
         }
 
         /* --- Mobile Optimization --- */
@@ -145,6 +222,19 @@
         <div class="search-container">
             <input type="text" id="searchInput" placeholder="Search for a word...">
             <button id="searchButton">Search</button>
+        </div>
+
+        <div class="category-container">
+            <h2>Categories</h2>
+            <div class="category-controls">
+                <input type="text" id="categoryNameInput" placeholder="New category name...">
+                <button id="saveCategoryButton">Save Category</button>
+                <button id="clearSelectionButton">Clear Selection</button>
+            </div>
+            <div class="category-buttons-container" id="categoryButtonsContainer">
+                <button id="showAllButton">Show All</button>
+                <!-- Category buttons will be inserted here -->
+            </div>
         </div>
     </header>
 
@@ -564,11 +654,70 @@
             const createVocabCard = (word, meaning) => {
                 const card = document.createElement('div');
                 card.classList.add('vocab-card');
+                card.dataset.word = word; // Easily identify the word
                 card.innerHTML = `
-                    <div class="word">${word}</div>
+                    <div class="card-header">
+                        <div class="word">${word}</div>
+                        <input type="checkbox" class="word-checkbox" value="${word}">
+                    </div>
                     <div class="meaning">${meaning}</div>
                 `;
                 return card;
+            };
+
+            const categoryNameInput = document.getElementById('categoryNameInput');
+            const saveCategoryButton = document.getElementById('saveCategoryButton');
+            const clearSelectionButton = document.getElementById('clearSelectionButton');
+            const categoryButtonsContainer = document.getElementById('categoryButtonsContainer');
+            const showAllButton = document.getElementById('showAllButton');
+
+            let selectedWords = new Set();
+            let categories = {};
+
+            const renderCategoryButtons = () => {
+                // Clear existing category buttons
+                categoryButtonsContainer.querySelectorAll('.category-tag').forEach(tag => tag.remove());
+
+                for (const categoryName in categories) {
+                    const categoryTag = document.createElement('div');
+                    categoryTag.classList.add('category-tag');
+
+                    const button = document.createElement('button');
+                    button.textContent = categoryName;
+                    button.dataset.category = categoryName;
+                    button.addEventListener('click', () => {
+                        const wordsInCategory = categories[categoryName];
+                        const categoryVocab = vocabData.filter(item => wordsInCategory.includes(item.word));
+                        renderVocab(categoryVocab);
+                    });
+
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = '×';
+                    deleteButton.classList.add('delete-category');
+                    deleteButton.dataset.category = categoryName;
+                    deleteButton.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const catToDelete = e.target.dataset.category;
+                        if (confirm(`Are you sure you want to delete the "${catToDelete}" category?`)) {
+                            delete categories[catToDelete];
+                            localStorage.setItem('vocabCategories', JSON.stringify(categories));
+                            renderCategoryButtons();
+                            showAllButton.click(); // Go back to all words view
+                        }
+                    });
+
+                    categoryTag.appendChild(button);
+                    categoryTag.appendChild(deleteButton);
+                    categoryButtonsContainer.appendChild(categoryTag);
+                }
+            };
+
+            const loadCategories = () => {
+                const savedCategories = localStorage.getItem('vocabCategories');
+                if (savedCategories) {
+                    categories = JSON.parse(savedCategories);
+                    renderCategoryButtons();
+                }
             };
 
             // Function to render the vocabulary list
@@ -580,6 +729,10 @@
                 }
                 data.forEach(item => {
                     const card = createVocabCard(item.word, item.meaning);
+                    const checkbox = card.querySelector('.word-checkbox');
+                    if (selectedWords.has(item.word)) {
+                        checkbox.checked = true;
+                    }
                     vocabContainer.appendChild(card);
                 });
             };
@@ -596,14 +749,65 @@
             // Attach event listeners
             searchButton.addEventListener('click', handleSearch);
             
-            // Allow search on 'Enter' key press in the input field
             searchInput.addEventListener('keypress', (event) => {
                 if (event.key === 'Enter') {
                     handleSearch();
                 }
             });
 
-            // Initial render of all words
+            showAllButton.addEventListener('click', () => {
+                renderVocab(vocabData);
+            });
+
+            vocabContainer.addEventListener('change', (event) => {
+                if (event.target.classList.contains('word-checkbox')) {
+                    const word = event.target.value;
+                    if (event.target.checked) {
+                        selectedWords.add(word);
+                    } else {
+                        selectedWords.delete(word);
+                    }
+                }
+            });
+
+            clearSelectionButton.addEventListener('click', () => {
+                selectedWords.clear();
+                document.querySelectorAll('.word-checkbox:checked').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+            });
+
+            saveCategoryButton.addEventListener('click', () => {
+                const categoryName = categoryNameInput.value.trim();
+                if (!categoryName) {
+                    alert('Please enter a category name.');
+                    return;
+                }
+                if (selectedWords.size === 0) {
+                    alert('Please select at least one word to add.');
+                    return;
+                }
+
+                if (categories[categoryName]) {
+                    // Category exists, merge words using a Set to handle duplicates
+                    const existingWords = new Set(categories[categoryName]);
+                    selectedWords.forEach(word => existingWords.add(word));
+                    categories[categoryName] = Array.from(existingWords);
+                } else {
+                    // New category
+                    categories[categoryName] = Array.from(selectedWords);
+                }
+
+                localStorage.setItem('vocabCategories', JSON.stringify(categories));
+
+                renderCategoryButtons();
+                categoryNameInput.value = '';
+                alert(`${selectedWords.size} word(s) added to category "${categoryName}".`);
+                clearSelectionButton.click();
+            });
+
+            // Initial setup
+            loadCategories();
             renderVocab(vocabData);
         });
     </script>
